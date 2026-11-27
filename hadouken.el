@@ -145,6 +145,12 @@
         (insert (format "Search: %s\n\n" hadouken-search))
         (while todos
           (let ((todo (pop todos)))
+            (hadouken-insert-todo todo))))
+       ((eq hadouken-view 'all)
+        (insert "All\n\n")
+        (setq todos (reverse todos))
+        (while todos
+          (let ((todo (pop todos)))
             (hadouken-insert-todo todo)))))
       (goto-char x))))
 
@@ -224,6 +230,11 @@
   (setq hadouken-view 'search)
   (hadouken-refresh))
 
+(defun hadouken-view-all ()
+  (interactive)
+  (setq hadouken-view 'all)
+  (hadouken-refresh))
+
 (defun hadouken-save-file ()
   (interactive)
   (with-current-buffer (find-file-noselect hadouken-todo-file)
@@ -255,6 +266,7 @@
     (define-key map (kbd "Y") #'hadouken-view-priority)
     (define-key map (kbd "A") #'hadouken-view-agenda)
     (define-key map (kbd "S") #'hadouken-view-search)
+    (define-key map (kbd "L") #'hadouken-view-all)
     (define-key map (kbd "RET") #'hadouken-goto-todo)
     map))
 
