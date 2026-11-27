@@ -1,0 +1,213 @@
+;;; hadouken.el --- Major mode for working with todo.txt files  -*- lexical-binding: t; -*-
+
+;; Copyright (C) 2026  Paul W. Rankin
+
+;; Author: Paul W. Rankin <rnkn@rnkn.xyz>
+;; Keywords: text, convenience
+
+;; This program is free software; you can redistribute it and/or modify
+;; it under the terms of the GNU General Public License as published by
+;; the Free Software Foundation, either version 3 of the License, or
+;; (at your option) any later version.
+
+;; This program is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+
+;; You should have received a copy of the GNU General Public License
+;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+;;; Commentary:
+
+;; 
+
+;;; Code:
+
+(defgroup hadouken ()
+  "Major mode for working with todo.txt files"
+  :prefix "hadouken-"
+  :group 'text)
+
+(defcustom hadouken-todo-file
+  "~/Documents/todo.txt"
+  "File location for tasks."
+  :type 'file
+  :group 'hadouken)
+
+(defcustom hadouken-done-file
+  "~/Documents/done.txt"
+  "File lcoation for archived tasks."
+  :type 'file
+  :group 'hadouken)
+
+(defcustom hadouken-show-done
+  nil
+  "If non-nil, display done tasks."
+  :type 'boolean
+  :group 'hadouken)
+
+(defvar hadouken-buffer-name "*Hadouken*")
+
+(defvar hadouken-projects ())
+
+(defvar hadouken-selected-project nil)
+
+(defvar hadouken-view 'project)
+
+(defun hadouken-get-todos ()
+  (let (todos projects)
+    (with-current-buffer (find-file-noselect hadouken-todo-file)
+      (goto-char (point-min))
+      (while (< (point) (point-max))
+        (let (pos done priority project desc)
+          (while (and (bolp) (eolp)) (forward-line 1))
+          (setq pos (point))
+          (when (looking-at "^\\(x\\)? *\\(.+\\)$")
+            (setq done (if (match-string 1) t nil))
+            (setq desc (match-string-no-properties 2)))
+          (when (looking-at "^\\(x \\)?(\\([A-Z]\\))")
+            (setq priority (match-string-no-properties 2)))
+          (when (looking-at ".*\\+\\([a-zA-Z0-9]+\\)")
+            (push (match-string-no-properties 1) projects)
+            (setq project (match-string-no-properties 1)))
+          (push (list (cons 'pos pos)
+                      (cons 'done done)
+                      (cons 'priority priority)
+                      (cons 'project project)
+                      (cons 'desc desc))
+                todos)
+          (forward-line 1)))
+      (setq hadouken-projects (seq-uniq projects))
+      todos)))
+
+(defun hadouken-insert-todo (todo)
+  (insert (format "[%s] %s\n"
+                  (if (cdr (assq 'done todo)) "x" " ")
+                  (cdr (assq 'desc todo))))
+  (put-text-property (line-beginning-position 0) (line-end-position)
+                     'hadouken-pos (cdr (assq 'pos todo))))
+
+(defun hadouken-refresh ()
+  (interactive)
+  (with-silent-modifications
+    (let ((inhibit-read-only t)
+          (x (point))
+          (todos (hadouken-get-todos)))
+      (erase-buffer)
+      (unless hadouken-show-done
+        (setq todos (seq-remove (lambda (todo) (cdr (assq 'done todo))) todos)))
+      (cond
+       ((eq hadouken-view 'project)
+        (unless hadouken-selected-project
+          (setq hadouken-selected-project (car hadouken-projects)))
+        (goto-char (point-min))
+        (insert (format "Project: %s\n\n" hadouken-selected-project))
+        (while todos
+          (let ((todo (pop todos))
+                project)
+            (setq project (cdr (assq 'project todo)))
+            (when (and project (string-equal project hadouken-selected-project))
+              (hadouken-insert-todo todo)))))
+       ((eq hadouken-view 'priority)
+        (setq todos
+              (seq-sort (lambda (a b)
+                          (string< (cdr (assq 'priority a)) (cdr (assq 'priority b))))
+                        todos))
+        (goto-char (point-min))
+        (insert "Priority\n\n")
+        (let ((beg (point)))
+          (while todos
+            (let ((todo (pop todos))
+                  priority)
+              (setq priority (cdr (assq 'priority todo)))
+              (when priority
+                (hadouken-insert-todo todo)))))))
+      (goto-char x))))
+
+(defun hadouken-next-project (neg)
+  (interactive "P")
+  (let ((pos (seq-position hadouken-projects hadouken-selected-project))
+        next)
+    (when pos (setq next (+ pos (if neg -1 1))))
+    (setq hadouken-selected-project
+          (if (= next -1)
+              (car (last hadouken-projects))
+            (seq-elt hadouken-projects next)))
+  (hadouken-refresh)))
+
+(defun hadouken-previous-project ()
+  (interactive)
+  (hadouken-next-project t))
+
+(defun hadouken-toggle-done ()
+  (interactive)
+  (let ((pos (get-text-property (point) 'hadouken-pos)))
+    (with-current-buffer (find-file-noselect hadouken-todo-file)
+      (goto-char pos)
+      (beginning-of-line)
+      (if (re-search-forward "^x " (line-end-position) t)
+          (replace-match "")
+        (beginning-of-line)
+        (insert "x ")))
+    (hadouken-refresh)))
+
+(defun hadouken-goto-todo ()
+  (interactive)
+  (let ((pos (get-text-property (point) 'hadouken-pos)))
+    (find-file hadouken-todo-file)
+    (goto-char pos)))
+
+(defun hadouken-toggle-show-done ()
+  (interactive)
+  (setq hadouken-show-done (not hadouken-show-done))
+  (hadouken-refresh))
+
+(defun hadouken-view-priority ()
+  (interactive)
+  (setq hadouken-view 'priority)
+  (hadouken-refresh))
+
+(defun hadouken-view-project ()
+  (interactive)
+  (setq hadouken-view 'project)
+  (hadouken-refresh))
+
+(defun hadouken-save-file ()
+  (interactive)
+  (with-current-buffer (find-file-noselect hadouken-todo-file)
+    (write-file hadouken-todo-file)))
+
+(defun hadouken ()
+  (interactive)
+  (switch-to-buffer (get-buffer-create hadouken-buffer-name))
+  (hadouken-refresh)
+  (hadouken-mode))
+
+
+
+(defvar hadouken-font-lock-keywords
+  '(("^\\[x\\].*" . 'shadow)))
+
+(defvar hadouken-mode-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map (kbd "p") #'previous-line)
+    (define-key map (kbd "n") #'next-line)
+    (define-key map (kbd "g") #'hadouken-refresh)
+    (define-key map (kbd "[") #'hadouken-previous-project)
+    (define-key map (kbd "]") #'hadouken-next-project)
+    (define-key map (kbd "d") #'hadouken-toggle-done)
+    (define-key map (kbd "s") #'hadouken-save-file)
+    (define-key map (kbd "t") #'hadouken-toggle-show-done)
+    (define-key map (kbd "P") #'hadouken-view-project)
+    (define-key map (kbd "Y") #'hadouken-view-priority)
+    (define-key map (kbd "RET") #'hadouken-goto-todo)
+    map))
+
+(define-derived-mode hadouken-mode special-mode "Hadouken"
+  "Major mode for working with todo.txt files"
+  :group 'hadouken
+  (setq font-lock-defaults (list hadouken-font-lock-keywords)))
+
+(provide 'hadouken)
+;;; hadouken.el ends here
