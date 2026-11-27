@@ -49,7 +49,9 @@
 
 (defvar hadouken-buffer-name "*Hadouken*")
 
-(defvar hadouken-projects ())
+(defvar hadouken-search nil)
+
+(defvar hadouken-projects nil)
 
 (defvar hadouken-selected-project nil)
 
@@ -60,7 +62,7 @@
     (with-current-buffer (find-file-noselect hadouken-todo-file)
       (goto-char (point-min))
       (while (< (point) (point-max))
-        (let (pos done priority project desc)
+        (let (pos done priority project due desc)
           (while (and (bolp) (eolp)) (forward-line 1))
           (setq pos (point))
           (when (looking-at "^\\(x\\)? *\\(.+\\)$")
@@ -71,10 +73,13 @@
           (when (looking-at ".*\\+\\([a-zA-Z0-9]+\\)")
             (push (match-string-no-properties 1) projects)
             (setq project (match-string-no-properties 1)))
+          (when (looking-at ".*due:\\([0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}\\)")
+            (setq due (match-string-no-properties 1)))
           (push (list (cons 'pos pos)
                       (cons 'done done)
                       (cons 'priority priority)
                       (cons 'project project)
+                      (cons 'due due)
                       (cons 'desc desc))
                 todos)
           (forward-line 1)))
@@ -116,13 +121,31 @@
                         todos))
         (goto-char (point-min))
         (insert "Priority\n\n")
-        (let ((beg (point)))
-          (while todos
-            (let ((todo (pop todos))
-                  priority)
-              (setq priority (cdr (assq 'priority todo)))
-              (when priority
-                (hadouken-insert-todo todo)))))))
+        (while todos
+          (let ((todo (pop todos)))
+            (when (cdr (assq 'priority todo))
+              (hadouken-insert-todo todo)))))
+       ((eq hadouken-view 'agenda)
+        (setq todos
+              (seq-sort (lambda (a b)
+                          (string< (cdr (assq 'due a)) (cdr (assq 'due b))))
+                        todos))
+        (goto-char (point-min))
+        (insert "Agenda\n\n")
+        (while todos
+          (let ((todo (pop todos))
+                due)
+            (when (cdr (assq 'due todo))
+              (hadouken-insert-todo todo)))))
+       ((eq hadouken-view 'search)
+        (setq todos
+              (seq-filter
+               (lambda (todo) (string-match hadouken-search (cdr (assq 'desc todo))))
+               todos))
+        (insert (format "Search: %s\n\n" hadouken-search))
+        (while todos
+          (let ((todo (pop todos)))
+            (hadouken-insert-todo todo)))))
       (goto-char x))))
 
 (defun hadouken-next-project (neg)
@@ -149,8 +172,25 @@
       (if (re-search-forward "^x " (line-end-position) t)
           (replace-match "")
         (beginning-of-line)
-        (insert "x ")))
-    (hadouken-refresh)))
+        (insert "x "))))
+  (hadouken-refresh))
+
+(defun hadouken-set-priority (priority)
+  (interactive
+   (list
+    (read-char-choice "Priority (A-Za-z, RET for none): "
+                      (cons ?\r (number-sequence ?A ?z)))))
+  (setq priority (if (= priority ?\r) "" (char-to-string priority)))
+  (let ((pos (get-text-property (point) 'hadouken-pos))
+        (case-fold-search nil))
+    (with-current-buffer (find-file-noselect hadouken-todo-file)
+      (goto-char pos)
+      (beginning-of-line)
+      (if (re-search-forward "^\\(x \\)?\\(([A-Z]) *\\)" (line-end-position) t)
+          (replace-match "" t nil nil 2))
+      (unless (string-empty-p priority)
+        (insert (format "(%s) " (upcase priority))))))
+  (hadouken-refresh))
 
 (defun hadouken-goto-todo ()
   (interactive)
@@ -171,6 +211,17 @@
 (defun hadouken-view-project ()
   (interactive)
   (setq hadouken-view 'project)
+  (hadouken-refresh))
+
+(defun hadouken-view-agenda ()
+  (interactive)
+  (setq hadouken-view 'agenda)
+  (hadouken-refresh))
+
+(defun hadouken-view-search (search)
+  (interactive "sSearch: ")
+  (setq hadouken-search search)
+  (setq hadouken-view 'search)
   (hadouken-refresh))
 
 (defun hadouken-save-file ()
@@ -197,10 +248,13 @@
     (define-key map (kbd "[") #'hadouken-previous-project)
     (define-key map (kbd "]") #'hadouken-next-project)
     (define-key map (kbd "d") #'hadouken-toggle-done)
+    (define-key map (kbd "y") #'hadouken-set-priority)
     (define-key map (kbd "s") #'hadouken-save-file)
     (define-key map (kbd "t") #'hadouken-toggle-show-done)
     (define-key map (kbd "P") #'hadouken-view-project)
     (define-key map (kbd "Y") #'hadouken-view-priority)
+    (define-key map (kbd "A") #'hadouken-view-agenda)
+    (define-key map (kbd "S") #'hadouken-view-search)
     (define-key map (kbd "RET") #'hadouken-goto-todo)
     map))
 
