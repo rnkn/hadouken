@@ -21,7 +21,7 @@ various views. The available views are:
  - Priority (`Y`)
  - Agenda (`A`)
  - Search (`S`)
- - Uncategorized (`U`)
+ - Uncategorized (`I`)
  - All Todos (`L`)
 
 The selected project or context can be cycled with the `[` and `]`

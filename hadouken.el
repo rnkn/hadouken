@@ -44,7 +44,7 @@
 ;;  - Priority (Y)
 ;;  - Agenda (A)
 ;;  - Search (S)
-;;  - Uncategorized (U)
+;;  - Uncategorized (I)
 ;;  - All Todos (L)
 
 ;; The selected project or context can be cycled with the [ and ]
@@ -462,7 +462,7 @@ selected project."
     (define-key map (kbd "s") #'hadouken-save-file)
     (define-key map (kbd "t") #'hadouken-toggle-show-done)
     (define-key map (kbd "P") #'hadouken-view-project)
-    (define-key map (kbd "U") #'hadouken-view-uncategorized)
+    (define-key map (kbd "I") #'hadouken-view-uncategorized)
     (define-key map (kbd "Y") #'hadouken-view-priority)
     (define-key map (kbd "C") #'hadouken-view-context)
     (define-key map (kbd "A") #'hadouken-view-agenda)
