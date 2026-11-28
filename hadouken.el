@@ -53,7 +53,7 @@
   :type 'boolean
   :group 'hadouken)
 
-(defvar hadouken-buffer-name "*Hadouken*")
+(defvar hadouken-buffer "*Hadouken*")
 
 (defvar hadouken-search nil)
 
@@ -297,8 +297,9 @@ Todos take the form:
     (save-buffer)))
 
 (defun hadouken ()
+  "Switch to `hadouken-buffer' and populate with current `hadouken-view'."
   (interactive)
-  (switch-to-buffer (get-buffer-create hadouken-buffer-name))
+  (switch-to-buffer (get-buffer-create hadouken-buffer))
   (hadouken-mode)
   (hadouken-refresh))
 
