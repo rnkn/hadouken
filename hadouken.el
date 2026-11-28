@@ -157,6 +157,15 @@ Todos take the form:
         (while todos
           (let ((todo (pop todos)))
             (hadouken-insert-todo todo))))
+       ((eq hadouken-view 'uncategorized)
+        (setq header-line-format "Hadouken: Uncategorized Todos")
+        (setq todos (reverse todos))
+        (while todos
+          (let ((todo (pop todos))
+                project)
+            (setq project (cdr (assq 'project todo)))
+            (when (not project)
+              (hadouken-insert-todo todo)))))
        ((eq hadouken-view 'all)
         (setq header-line-format "Hadouken: All Todos")
         (setq todos (reverse todos))
@@ -243,7 +252,14 @@ Todos take the form:
   (setq hadouken-view 'search)
   (hadouken-refresh))
 
+(defun hadouken-view-uncategorized ()
+  "View todos without a project tag."
+  (interactive)
+  (setq hadouken-view 'uncategorized)
+  (hadouken-refresh))
+
 (defun hadouken-view-all ()
+  "View all todos."
   (interactive)
   (setq hadouken-view 'all)
   (hadouken-refresh))
@@ -276,6 +292,7 @@ Todos take the form:
     (define-key map (kbd "s") #'hadouken-save-file)
     (define-key map (kbd "t") #'hadouken-toggle-show-done)
     (define-key map (kbd "P") #'hadouken-view-project)
+    (define-key map (kbd "U") #'hadouken-view-uncategorized)
     (define-key map (kbd "Y") #'hadouken-view-priority)
     (define-key map (kbd "A") #'hadouken-view-agenda)
     (define-key map (kbd "S") #'hadouken-view-search)
