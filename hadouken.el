@@ -55,6 +55,10 @@
 
 (defvar hadouken-selected-project nil)
 
+(defvar hadouken-contexts nil)
+
+(defvar hadouken-selected-context nil)
+
 (defvar hadouken-view 'all)
 
 (defun hadouken-get-todos ()
@@ -62,12 +66,12 @@
 Todos take the form:
 
     ((pos POS) (done DONE) (priority PRIORITY) (project PROJECT)
-     (due DUE) (desc DESC))"
-  (let (todos projects)
+     (context CONTEXT) (due DUE) (desc DESC))"
+  (let (todos projects contexts)
     (with-current-buffer (find-file-noselect hadouken-todo-file)
       (goto-char (point-min))
       (while (< (point) (point-max))
-        (let (pos done priority project due desc)
+        (let (pos done priority project context due desc)
           (while (and (bolp) (eolp)) (forward-line 1))
           (setq pos (point))
           (when (looking-at "^\\(x\\)? *\\(.+\\)$")
@@ -78,17 +82,22 @@ Todos take the form:
           (when (looking-at ".*\\+\\([a-zA-Z0-9]+\\)")
             (push (match-string-no-properties 1) projects)
             (setq project (match-string-no-properties 1)))
+          (when (looking-at ".*@\\([a-zA-Z0-9]+\\)")
+            (push (match-string-no-properties 1) contexts)
+            (setq context (match-string-no-properties 1)))
           (when (looking-at ".*due:\\([0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}\\)")
             (setq due (match-string-no-properties 1)))
           (push (list (cons 'pos pos)
                       (cons 'done done)
                       (cons 'priority priority)
                       (cons 'project project)
+                      (cons 'context context)
                       (cons 'due due)
                       (cons 'desc desc))
                 todos)
           (forward-line 1)))
       (setq hadouken-projects (seq-uniq projects))
+      (setq hadouken-contexts (seq-uniq contexts)))
       todos)))
 
 (defun hadouken-insert-todo (todo)
@@ -104,6 +113,7 @@ Todos take the form:
 Views are:
 
     project
+    context
     priority
     agenda
     search
@@ -128,6 +138,17 @@ Views are:
                 project)
             (setq project (cdr (assq 'project todo)))
             (when (and project (string-equal project hadouken-selected-project))
+              (hadouken-insert-todo todo)))))
+       ((eq hadouken-view 'context)
+        (unless hadouken-selected-context
+          (setq hadouken-selected-context (car hadouken-contexts)))
+        (setq header-line-format (format "Hadouken: Todos in Context: %s" hadouken-selected-context))
+        (setq todos (reverse todos))
+        (while todos
+          (let ((todo (pop todos))
+                context)
+            (setq context (cdr (assq 'context todo)))
+            (when (and context (string-equal context hadouken-selected-context))
               (hadouken-insert-todo todo)))))
        ((eq hadouken-view 'priority)
         (setq todos
@@ -179,23 +200,38 @@ Views are:
             (hadouken-insert-todo todo)))))
       (goto-char x))))
 
-(defun hadouken-next-project (neg)
-  "Cycle `hadouken-selected-project' to next value of `hadouken-projects'.
+(defun hadouken-next (neg)
+  "Cycle display of project or context depending on view.
+If `hadouken-view' is `project', cycle `hadouken-selected-project' to
+next value of `hadouken-projects'.
+
+If `hadouken-view' is `context', cycle `hadouken-selected-context' to
+next value of `hadouken-contexts'.
+
 With argument NEG, cycle to previous."
   (interactive "P")
-  (let ((pos (seq-position hadouken-projects hadouken-selected-project))
-        next)
-    (when pos (setq next (+ pos (if neg -1 1))))
-    (setq hadouken-selected-project
-          (if (= next -1)
-              (car (last hadouken-projects))
-            (seq-elt hadouken-projects next)))
+  (let (list selected)
+    (cond ((eq hadouken-view 'project)
+           (setq list hadouken-projects)
+           (setq selected 'hadouken-selected-project))
+          ((eq hadouken-view 'context)
+           (setq list hadouken-contexts)
+           (setq selected 'hadouken-selected-context))
+          (t
+           (user-error "Command not available in this view")))
+    (let ((nth (seq-position list (symbol-value selected)))
+          next)
+      (when nth (setq next (+ nth (if neg -1 1))))
+      (set selected
+           (if (= next -1)
+               (car (last list))
+             (seq-elt list next))))
   (hadouken-refresh)))
 
-(defun hadouken-previous-project ()
-  "Call `hadouken-next-project' with non-nil argument NEG."
+(defun hadouken-previous ()
+  "Call `hadouken-next' with non-nil argument NEG."
   (interactive)
-  (hadouken-next-project t))
+  (hadouken-next t))
 
 (defun hadouken-toggle-done ()
   "Toggle the done state of the todo at point.
@@ -267,6 +303,12 @@ YYYY-MM-DD when setting to done."
   (setq hadouken-view 'priority)
   (hadouken-refresh))
 
+(defun hadouken-view-context ()
+  "View todos by single context."
+  (interactive)
+  (setq hadouken-view 'context)
+  (hadouken-refresh))
+
 (defun hadouken-view-project ()
   "View todos by single project.
 Use `hadouken-next-project' and `hadouken-previous-project' to cycle
@@ -333,8 +375,8 @@ selected project."
     (define-key map (kbd "p") #'previous-line)
     (define-key map (kbd "n") #'next-line)
     (define-key map (kbd "g") #'hadouken-refresh)
-    (define-key map (kbd "[") #'hadouken-previous-project)
-    (define-key map (kbd "]") #'hadouken-next-project)
+    (define-key map (kbd "[") #'hadouken-previous)
+    (define-key map (kbd "]") #'hadouken-next)
     (define-key map (kbd "d") #'hadouken-toggle-done)
     (define-key map (kbd "a") #'hadouken-add-todo)
     (define-key map (kbd "+") #'hadouken-set-project)
@@ -344,6 +386,7 @@ selected project."
     (define-key map (kbd "P") #'hadouken-view-project)
     (define-key map (kbd "U") #'hadouken-view-uncategorized)
     (define-key map (kbd "Y") #'hadouken-view-priority)
+    (define-key map (kbd "C") #'hadouken-view-context)
     (define-key map (kbd "A") #'hadouken-view-agenda)
     (define-key map (kbd "S") #'hadouken-view-search)
     (define-key map (kbd "L") #'hadouken-view-all)
