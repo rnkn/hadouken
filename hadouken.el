@@ -1,4 +1,4 @@
-;;; hadouken.el --- Major mode for working with todo.txt files  -*- lexical-binding: t; -*-
+;;; hadouken.el --- Major mode for working with a todo.txt file  -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2026  Paul W. Rankin
 
@@ -25,19 +25,13 @@
 ;;; Code:
 
 (defgroup hadouken ()
-  "Major mode for working with todo.txt files"
+  "Options for `hadouken-mode'."
   :prefix "hadouken-"
   :group 'text)
 
 (defcustom hadouken-todo-file
-  "~/Documents/todo.txt"
-  "File location for tasks."
-  :type 'file
-  :group 'hadouken)
-
-(defcustom hadouken-done-file
-  "~/Documents/done.txt"
-  "File lcoation for archived tasks."
+  "~/todo.txt"
+  "Location for todo.txt file."
   :type 'file
   :group 'hadouken)
 
@@ -98,6 +92,7 @@ Todos take the form:
       todos)))
 
 (defun hadouken-insert-todo (todo)
+  "Insert a todo based on parsed todo sexp."
   (insert (format "[%s] %s\n"
                   (if (cdr (assq 'done todo)) "x" " ")
                   (cdr (assq 'desc todo))))
@@ -105,6 +100,15 @@ Todos take the form:
                      'hadouken-pos (cdr (assq 'pos todo))))
 
 (defun hadouken-refresh ()
+  "Refresh `hadouken-buffer' based on `hadouken-view'.
+Views are:
+
+    project
+    priority
+    agenda
+    search
+    uncategorized
+    all"
   (interactive)
   (with-silent-modifications
     (let ((inhibit-read-only t)
@@ -176,6 +180,8 @@ Todos take the form:
       (goto-char x))))
 
 (defun hadouken-next-project (neg)
+  "Cycle `hadouken-selected-project' to next value of `hadouken-projects'.
+With argument NEG, cycle to previous."
   (interactive "P")
   (let ((pos (seq-position hadouken-projects hadouken-selected-project))
         next)
@@ -187,10 +193,14 @@ Todos take the form:
   (hadouken-refresh)))
 
 (defun hadouken-previous-project ()
+  "Call `hadouken-next-project' with non-nil argument NEG."
   (interactive)
   (hadouken-next-project t))
 
 (defun hadouken-toggle-done ()
+  "Toggle the done state of the todo at point.
+If `hadouken-add-done-date' is non-nil, add date in the format
+YYYY-MM-DD when setting to done."
   (interactive)
   (let ((pos (get-text-property (point) 'hadouken-pos)))
     (with-current-buffer (find-file-noselect hadouken-todo-file)
@@ -239,32 +249,40 @@ Todos take the form:
   (hadouken-refresh))
 
 (defun hadouken-goto-todo ()
+  "Goto todo at point in `hadouken-todo-file'."
   (interactive)
   (let ((pos (get-text-property (point) 'hadouken-pos)))
     (find-file hadouken-todo-file)
     (goto-char pos)))
 
 (defun hadouken-toggle-show-done ()
+  "Toggle visibility of done todos."
   (interactive)
   (setq hadouken-show-done (not hadouken-show-done))
   (hadouken-refresh))
 
 (defun hadouken-view-priority ()
+  "View todos with priority sorted from high to low."
   (interactive)
   (setq hadouken-view 'priority)
   (hadouken-refresh))
 
 (defun hadouken-view-project ()
+  "View todos by single project.
+Use `hadouken-next-project' and `hadouken-previous-project' to cycle
+selected project."
   (interactive)
   (setq hadouken-view 'project)
   (hadouken-refresh))
 
 (defun hadouken-view-agenda ()
+  "View todos with a due date, sorted by earliest to latest."
   (interactive)
   (setq hadouken-view 'agenda)
   (hadouken-refresh))
 
 (defun hadouken-view-search (search)
+  "View todos matching SEARCH."
   (interactive "sSearch: ")
   (setq hadouken-search search)
   (setq hadouken-view 'search)
