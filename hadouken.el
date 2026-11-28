@@ -278,7 +278,8 @@ Todos take the form:
 
 
 (defvar hadouken-font-lock-keywords
-  '(("^\\[x\\].*" . 'shadow)))
+  '(("^\\[ \\] (A).*" 0 'bold t)
+    ("^\\[x\\].*" 0 'shadow t)))
 
 (defvar hadouken-mode-map
   (let ((map (make-sparse-keymap)))
@@ -298,12 +299,13 @@ Todos take the form:
     (define-key map (kbd "S") #'hadouken-view-search)
     (define-key map (kbd "L") #'hadouken-view-all)
     (define-key map (kbd "RET") #'hadouken-goto-todo)
-    map))
+    map)
+  "Mode map for `hadouken-mode'.")
 
 (define-derived-mode hadouken-mode special-mode "Hadouken"
-  "Major mode for working with todo.txt files"
+  "Major mode for working with a todo.txt file."
   :group 'hadouken
-  (setq font-lock-defaults (list hadouken-font-lock-keywords)))
+  (setq font-lock-defaults (list hadouken-font-lock-keywords t)))
 
 (provide 'hadouken)
 ;;; hadouken.el ends here
