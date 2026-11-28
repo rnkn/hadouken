@@ -21,11 +21,8 @@ various views. The available views are:
  - Priority (`Y`)
  - Agenda (`A`)
  - Search (`S`)
- - Uncategorized (`I`)
+ - Uncategorized (Inbox) (`I`)
  - All Todos (`L`)
-
-The selected project or context can be cycled with the `[` and `]`
-keys.
 
 Commands to modify todos:
 
@@ -38,6 +35,12 @@ Commands to modify todos:
  - Save the todo.txt file (`s`)
  - Kill a todo (`k`)
  - Undo modifications (`u`)
+
+Commands to select project or context (depending on view):
+
+ - Next project or context (`]`)
+ - Previous project or context (`[`)
+ - Select the project or context (`\`)
 
 For a full list of functions and key-bindings, use `?`.
 
