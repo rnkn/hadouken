@@ -107,7 +107,7 @@
         (unless hadouken-selected-project
           (setq hadouken-selected-project (car hadouken-projects)))
         (goto-char (point-min))
-        (insert (format "Project: %s\n\n" hadouken-selected-project))
+        (setq header-line-format (format "Hadouken: Todos in Project: %s" hadouken-selected-project))
         (while todos
           (let ((todo (pop todos))
                 project)
@@ -120,7 +120,7 @@
                           (string< (cdr (assq 'priority a)) (cdr (assq 'priority b))))
                         todos))
         (goto-char (point-min))
-        (insert "Priority\n\n")
+        (setq header-line-format "Hadouken: Todos by Priority")
         (while todos
           (let ((todo (pop todos)))
             (when (cdr (assq 'priority todo))
@@ -131,7 +131,7 @@
                           (string< (cdr (assq 'due a)) (cdr (assq 'due b))))
                         todos))
         (goto-char (point-min))
-        (insert "Agenda\n\n")
+        (setq header-line-format "Hadouken: Agenda")
         (while todos
           (let ((todo (pop todos))
                 due)
@@ -142,12 +142,12 @@
               (seq-filter
                (lambda (todo) (string-match hadouken-search (cdr (assq 'desc todo))))
                todos))
-        (insert (format "Search: %s\n\n" hadouken-search))
+        (setq header-line-format (format "Hadouken: Search: %s" hadouken-search))
         (while todos
           (let ((todo (pop todos)))
             (hadouken-insert-todo todo))))
        ((eq hadouken-view 'all)
-        (insert "All\n\n")
+        (setq header-line-format "Hadouken: All Todos")
         (setq todos (reverse todos))
         (while todos
           (let ((todo (pop todos)))
