@@ -245,7 +245,7 @@ Todos take the form:
           (let ((todo (pop todos)))
             (hadouken-insert-todo todo))))
        ((eq hadouken-view 'uncategorized)
-        (setq header-line-format "Hadouken: Uncategorized Todos")
+        (setq header-line-format "Hadouken: Uncategorized Todos (Inbox)")
         (setq todos (reverse todos))
         (while todos
           (let ((todo (pop todos))
