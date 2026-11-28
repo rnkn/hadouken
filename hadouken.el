@@ -251,8 +251,8 @@
 (defun hadouken ()
   (interactive)
   (switch-to-buffer (get-buffer-create hadouken-buffer-name))
-  (hadouken-refresh)
-  (hadouken-mode))
+  (hadouken-mode)
+  (hadouken-refresh))
 
 
 
