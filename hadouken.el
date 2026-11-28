@@ -296,6 +296,33 @@ With argument NEG, cycle to previous."
   (interactive)
   (hadouken-next t))
 
+(defun hadouken-select (project-or-context)
+  "Select the project or context depending on view.
+If `hadouken-view' is `project', set `hadouken-selected-project' to
+PROJECT-OR-CONTEXT.
+
+If `hadouken-view' is `context', set `hadouken-selected-context' to
+PROJECT-OR-CONTEXT."
+  (interactive
+   (list
+    (let (prompt collection)
+      (cond ((eq hadouken-view 'project)
+             (setq prompt "Project: ")
+             (setq collection hadouken-projects))
+            ((eq hadouken-view 'context)
+             (setq prompt "Context: ")
+             (setq collection hadouken-contexts))
+            (t
+             (user-error "Command not available in this view")))
+      (completing-read prompt collection))))
+  (let ((selected
+         (cond ((eq hadouken-view 'project)
+                'hadouken-selected-project)
+               ((eq hadouken-view 'context)
+                'hadouken-selected-context))))
+    (set selected project-or-context))
+  (hadouken-refresh))
+
 (defun hadouken-toggle-done ()
   "Toggle the done state of the todo at point.
 If `hadouken-add-done-date' is non-nil, add date in the format
@@ -473,6 +500,7 @@ selected project."
     (define-key map (kbd "g") #'hadouken-refresh)
     (define-key map (kbd "[") #'hadouken-previous)
     (define-key map (kbd "]") #'hadouken-next)
+    (define-key map (kbd "\\") #'hadouken-select)
     (define-key map (kbd "d") #'hadouken-toggle-done)
     (define-key map (kbd "a") #'hadouken-add-todo)
     (define-key map (kbd "k") #'hadouken-kill-todo)
