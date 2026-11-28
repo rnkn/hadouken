@@ -4,6 +4,9 @@
 
 ;; Author: Paul W. Rankin <rnkn@rnkn.xyz>
 ;; Keywords: text, convenience
+;; Version: 0.1.0
+;; Package-Requires: ((emacs "24.4") (seq "2.20"))
+;; URL: https://codeberg.org/rnkn/hadouken
 
 ;; This program is free software; you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
@@ -20,7 +23,58 @@
 
 ;;; Commentary:
 
-;; 
+;; Hadouken
+;; ========
+
+;; Hadouken is an todo manager for GNU Emacs using the todo.txt file
+;; format.
+
+;; If you don't know the todo.txt format, you can find a complete primer
+;; at <https://github.com/todotxt/todo.txt>.
+
+;; Features
+;; --------
+
+;; Instead of working with the todo.txt file buffer directly, Hadouken
+;; treats the file like a database and performs all interaction via
+;; various views. The available views are:
+
+;;  - Project (P)
+;;  - Context (C)
+;;  - Priority (Y)
+;;  - Agenda (A)
+;;  - Search (S)
+;;  - Uncategorized (U)
+;;  - All Todos (L)
+
+;; The selected project or context can be cycled with the [ and ]
+;; keys.
+
+;; Commands to modify todos:
+
+;;  - Add a todo (a)
+;;  - Toggle a todo's done state (d)
+;;  - Toggle showing done todos (t)
+;;  - Set/clear a todo's project (+)
+;;  - Set/clear a todo's context (@)
+;;  - Set/clear a todo's priority (y)
+;;  - Save the todo.txt file (s)
+
+;; For a full list of functions and key-bindings, use ?.
+
+;; For a full list of options use M-x customize-group RET hadouken.
+
+;; Requirements
+;; ------------
+
+;;  - Emacs 24.4
+;;  - seq 2.20 (part of Emacs 25 and later)
+
+;; AI Policy
+;; ---------
+
+;; This project contains no LLM-generated code. AI was used to answer
+;; various questions.
 
 ;;; Code:
 
