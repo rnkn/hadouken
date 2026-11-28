@@ -273,6 +273,22 @@ YYYY-MM-DD when setting to done."
         (insert (format " +%s" project)))))
   (hadouken-refresh))
 
+(defun hadouken-set-context (context)
+  "Set the context tag of the todo at point to CONTEXT."
+  (interactive
+   (list (completing-read "Context: " hadouken-contexts)))
+  (let ((pos (get-text-property (point) 'hadouken-pos))
+        (case-fold-search nil))
+    (with-current-buffer (find-file-noselect hadouken-todo-file)
+      (goto-char pos)
+      (beginning-of-line)
+      (if (re-search-forward ".*?\\( *@[A-Za-z0-9]+ *\\)" (line-end-position) t)
+          (replace-match "" nil nil nil 1))
+      (end-of-line)
+      (unless (string-empty-p context)
+        (insert (format " @%s" context)))))
+  (hadouken-refresh))
+
 (defun hadouken-set-priority (priority)
   "Set the priority tag of the todo at point to PRIORITY."
   (interactive
@@ -387,6 +403,7 @@ selected project."
     (define-key map (kbd "d") #'hadouken-toggle-done)
     (define-key map (kbd "a") #'hadouken-add-todo)
     (define-key map (kbd "+") #'hadouken-set-project)
+    (define-key map (kbd "@") #'hadouken-set-context)
     (define-key map (kbd "y") #'hadouken-set-priority)
     (define-key map (kbd "s") #'hadouken-save-file)
     (define-key map (kbd "t") #'hadouken-toggle-show-done)
