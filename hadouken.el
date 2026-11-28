@@ -117,8 +117,8 @@ Todos take the form:
        ((eq hadouken-view 'project)
         (unless hadouken-selected-project
           (setq hadouken-selected-project (car hadouken-projects)))
-        (goto-char (point-min))
         (setq header-line-format (format "Hadouken: Todos in Project: %s" hadouken-selected-project))
+        (setq todos (reverse todos))
         (while todos
           (let ((todo (pop todos))
                 project)
@@ -154,6 +154,7 @@ Todos take the form:
                (lambda (todo) (string-match hadouken-search (cdr (assq 'desc todo))))
                todos))
         (setq header-line-format (format "Hadouken: Search: %s" hadouken-search))
+        (setq todos (reverse todos))
         (while todos
           (let ((todo (pop todos)))
             (hadouken-insert-todo todo))))
