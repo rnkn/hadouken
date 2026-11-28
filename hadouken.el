@@ -47,19 +47,35 @@
   :type 'boolean
   :group 'hadouken)
 
-(defvar hadouken-buffer "*Hadouken*")
+(defvar hadouken-buffer "*Hadouken*"
+  "Name of `hadouken-mode' buffer.")
 
-(defvar hadouken-search nil)
+(defvar hadouken-search nil
+  "Query string for `hadouken-view-search'.")
 
-(defvar hadouken-projects nil)
+(defvar hadouken-projects nil
+  "List of projects found by `hadouken-get-todos'.")
 
-(defvar hadouken-selected-project nil)
+(defvar hadouken-selected-project nil
+  "Currently selected project for `hadouken-view-project'.")
 
-(defvar hadouken-contexts nil)
+(defvar hadouken-contexts nil
+  "List of contexts found by `hadouken-get-todos'.")
 
-(defvar hadouken-selected-context nil)
+(defvar hadouken-selected-context nil
+  "Currently selected context for `hadouken-view-project'.")
 
-(defvar hadouken-view 'all)
+(defvar hadouken-view 'all
+  "Currently selected view for `hadouken'.
+Available views are:
+
+    project
+    context
+    priority
+    agenda
+    search
+    uncategorized
+    all")
 
 (defun hadouken-get-todos ()
   "Retrieve and parse todos in `hadouken-todo-file'.
@@ -109,16 +125,7 @@ Todos take the form:
                      'hadouken-pos (cdr (assq 'pos todo))))
 
 (defun hadouken-refresh ()
-  "Refresh `hadouken-buffer' based on `hadouken-view'.
-Views are:
-
-    project
-    context
-    priority
-    agenda
-    search
-    uncategorized
-    all"
+  "Refresh `hadouken-buffer' based on `hadouken-view'."
   (interactive)
   (with-silent-modifications
     (let ((inhibit-read-only t)
