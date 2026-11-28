@@ -451,6 +451,7 @@ selected project."
   (with-current-buffer (find-file-noselect hadouken-todo-file)
     (save-buffer)))
 
+;;;###autoload
 (defun hadouken ()
   "Switch to `hadouken-buffer' and populate with current `hadouken-view'."
   (interactive)
