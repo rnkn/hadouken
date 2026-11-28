@@ -61,9 +61,14 @@
 
 (defvar hadouken-selected-project nil)
 
-(defvar hadouken-view 'project)
+(defvar hadouken-view 'all)
 
 (defun hadouken-get-todos ()
+  "Retrieve and parse todos in `hadouken-todo-file'.
+Todos take the form:
+
+    ((pos POS) (done DONE) (priority PRIORITY) (project PROJECT)
+     (due DUE) (desc DESC))"
   (let (todos projects)
     (with-current-buffer (find-file-noselect hadouken-todo-file)
       (goto-char (point-min))
