@@ -246,7 +246,7 @@
 (defun hadouken-save-file ()
   (interactive)
   (with-current-buffer (find-file-noselect hadouken-todo-file)
-    (write-file hadouken-todo-file)))
+    (save-buffer)))
 
 (defun hadouken ()
   (interactive)
