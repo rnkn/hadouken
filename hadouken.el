@@ -47,6 +47,12 @@
   :type 'boolean
   :group 'hadouken)
 
+(defcustom hadouken-add-done-date
+  t
+  "If non-nil, add a completion date when marking a todo as done."
+  :type 'boolean
+  :group 'hadouken)
+
 (defvar hadouken-buffer-name "*Hadouken*")
 
 (defvar hadouken-search nil)
@@ -175,10 +181,12 @@
     (with-current-buffer (find-file-noselect hadouken-todo-file)
       (goto-char pos)
       (beginning-of-line)
-      (if (re-search-forward "^x " (line-end-position) t)
+      (if (re-search-forward "^x \\([0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\} \\)?" (line-end-position) t)
           (replace-match "")
         (beginning-of-line)
-        (insert "x "))))
+        (insert "x ")
+        (if hadouken-add-done-date
+            (insert (format-time-string "%F "))))))
   (hadouken-refresh))
 
 (defun hadouken-set-priority (priority)
