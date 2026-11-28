@@ -203,7 +203,24 @@ Todos take the form:
             (insert (format-time-string "%F "))))))
   (hadouken-refresh))
 
+(defun hadouken-set-project (project)
+  "Set the project tag of the todo at point to PROJECT."
+  (interactive
+   (list (completing-read "Project: " hadouken-projects)))
+  (let ((pos (get-text-property (point) 'hadouken-pos))
+        (case-fold-search nil))
+    (with-current-buffer (find-file-noselect hadouken-todo-file)
+      (goto-char pos)
+      (beginning-of-line)
+      (if (re-search-forward ".*\\( *\\+[A-Za-z0-9]+ *\\)" (line-end-position) t)
+          (replace-match "" t nil nil 2))
+      (end-of-line)
+      (unless (string-empty-p project)
+        (insert (format " +%s" project)))))
+  (hadouken-refresh))
+
 (defun hadouken-set-priority (priority)
+  "Set the priority tag of the todo at point to PRIORITY."
   (interactive
    (list
     (read-char-choice "Priority (A-Za-z, RET for none): "
@@ -264,7 +281,17 @@ Todos take the form:
   (setq hadouken-view 'all)
   (hadouken-refresh))
 
+(defun hadouken-add-todo (desc)
+  "Add todo with description DESC to `hadouken-todo-file'."
+  (interactive "sTodo: ")
+  (with-current-buffer (find-file-noselect hadouken-todo-file)
+    (goto-char (point-max))
+    (unless (and (bolp) (eolp)) (insert "\n"))
+    (insert desc))
+  (hadouken-refresh))
+
 (defun hadouken-save-file ()
+  "Save `hadouken-todo-file' to disk."
   (interactive)
   (with-current-buffer (find-file-noselect hadouken-todo-file)
     (save-buffer)))
@@ -289,6 +316,8 @@ Todos take the form:
     (define-key map (kbd "[") #'hadouken-previous-project)
     (define-key map (kbd "]") #'hadouken-next-project)
     (define-key map (kbd "d") #'hadouken-toggle-done)
+    (define-key map (kbd "a") #'hadouken-add-todo)
+    (define-key map (kbd "+") #'hadouken-set-project)
     (define-key map (kbd "y") #'hadouken-set-priority)
     (define-key map (kbd "s") #'hadouken-save-file)
     (define-key map (kbd "t") #'hadouken-toggle-show-done)
