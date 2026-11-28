@@ -283,11 +283,12 @@ With argument NEG, cycle to previous."
            (user-error "Command not available in this view")))
     (let ((nth (seq-position list (symbol-value selected)))
           next)
-      (when nth (setq next (+ nth (if neg -1 1))))
-      (set selected
-           (if (= next -1)
-               (car (last list))
-             (seq-elt list next))))
+      (if nth
+          (if (= nth 0)
+              (set selected (car (last list)))
+            (setq next (+ nth (if neg -1 1)))
+            (set selected (seq-elt list next)))
+        (set selected (car list))))
   (hadouken-refresh)))
 
 (defun hadouken-previous ()
