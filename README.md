@@ -55,5 +55,5 @@ Requirements
 AI Policy
 ---------
 
-This project contains no LLM-generated code. AI was used to answer
+This project contains no Ai-generated code. AI was used to answer
 various questions.
