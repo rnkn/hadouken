@@ -59,6 +59,8 @@
 ;;  - Set/clear a todo's context (@)
 ;;  - Set/clear a todo's priority (y)
 ;;  - Save the todo.txt file (s)
+;;  - Kill a todo (k)
+;;  - Undo modifications (u)
 
 ;; For a full list of functions and key-bindings, use ?.
 
@@ -428,6 +430,22 @@ selected project."
     (insert desc))
   (hadouken-refresh))
 
+(defun hadouken-kill-todo ()
+  "Delete todo at point from `hadouken-todo-file'."
+  (interactive)
+  (let ((pos (get-text-property (point) 'hadouken-pos)))
+    (with-current-buffer (find-file-noselect hadouken-todo-file)
+      (goto-char pos)
+      (delete-region (line-beginning-position) (line-beginning-position 2))))
+  (hadouken-refresh))
+
+(defun hadouken-undo ()
+  "Call `undo' in `hadouken-todo-file'"
+  (interactive)
+  (with-current-buffer (find-file-noselect hadouken-todo-file)
+    (undo))
+  (hadouken-refresh))
+
 (defun hadouken-save-file ()
   "Save `hadouken-todo-file' to disk."
   (interactive)
@@ -456,6 +474,8 @@ selected project."
     (define-key map (kbd "]") #'hadouken-next)
     (define-key map (kbd "d") #'hadouken-toggle-done)
     (define-key map (kbd "a") #'hadouken-add-todo)
+    (define-key map (kbd "k") #'hadouken-kill-todo)
+    (define-key map (kbd "u") #'hadouken-undo)
     (define-key map (kbd "+") #'hadouken-set-project)
     (define-key map (kbd "@") #'hadouken-set-context)
     (define-key map (kbd "y") #'hadouken-set-priority)

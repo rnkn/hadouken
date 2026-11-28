@@ -36,6 +36,8 @@ Commands to modify todos:
  - Set/clear a todo's context (`@`)
  - Set/clear a todo's priority (`y`)
  - Save the todo.txt file (`s`)
+ - Kill a todo (`k`)
+ - Undo modifications (`u`)
 
 For a full list of functions and key-bindings, use `?`.
 
