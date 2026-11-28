@@ -232,8 +232,7 @@ Todos take the form:
         (goto-char (point-min))
         (setq header-line-format "Hadouken: Agenda")
         (while todos
-          (let ((todo (pop todos))
-                due)
+          (let ((todo (pop todos)))
             (when (cdr (assq 'due todo))
               (hadouken-insert-todo todo)))))
        ((eq hadouken-view 'search)
