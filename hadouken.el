@@ -35,6 +35,10 @@
 ;; Features
 ;; --------
 
+;; The entry point for Hadouken is the hadouken command. You can bind
+;; this to something like C-c a. This will get or create the Hadouken
+;; buffer where other commands are run.
+
 ;; Instead of working with the todo.txt file buffer directly, Hadouken
 ;; treats the file like a database and performs all interaction via
 ;; various views. The available views are:
