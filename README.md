@@ -1,3 +1,8 @@
+---
+title: Hadouken
+layout: one-column
+---
+
 Hadouken
 ========
 
