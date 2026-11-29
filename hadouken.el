@@ -26,7 +26,7 @@
 ;; Hadouken
 ;; ========
 
-;; Hadouken is an todo manager for GNU Emacs using the todo.txt file
+;; Hadouken is a todo manager for GNU Emacs using the todo.txt file
 ;; format.
 
 ;; If you don't know the todo.txt format, you can find a complete primer
