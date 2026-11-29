@@ -180,7 +180,7 @@ Todos take the form:
     todos))
 
 (defun hadouken-insert-todo (todo)
-  "Insert a todo based on parsed todo sexp."
+  "Insert a todo based on parsed TODO sexp."
   (insert (format "[%s] %s\n"
                   (if (cdr (assq 'done todo)) "x" " ")
                   (cdr (assq 'desc todo))))
@@ -477,7 +477,7 @@ selected project."
   (hadouken-refresh))
 
 (defun hadouken-undo ()
-  "Call `undo' in `hadouken-todo-file'"
+  "Call `undo' in `hadouken-todo-file'."
   (interactive)
   (with-current-buffer (find-file-noselect hadouken-todo-file)
     (undo))
