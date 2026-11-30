@@ -27,25 +27,25 @@ Instead of working with the todo.txt file buffer directly, Hadouken
 treats the file like a database and performs all interaction via
 various views. The available views are:
 
- - Project (`P`)
- - Context (`C`)
- - Priority (`Y`)
- - Agenda (`A`)
- - Search (`S`)
- - Uncategorized (Inbox) (`I`)
- - All Todos (`L`)
+ - Project (`o`)
+ - Context (`c`)
+ - Priority (`y`)
+ - Agenda (`a`)
+ - Search (`s`)
+ - Uncategorized (Inbox) (`i`)
+ - All Todos (`l`)
 
 Commands to modify todos:
 
- - Add a todo (`a`)
+ - Add a todo (`A`)
  - Toggle a todo's done state (`d`)
  - Toggle showing done todos (`t`)
  - Set/clear a todo's project (`+`)
  - Set/clear a todo's context (`@`)
- - Set/clear a todo's priority (`y`)
- - Save the todo.txt file (`s`)
- - Kill a todo (`k`)
+ - Set/clear a todo's priority (`(`)
+ - Kill a todo (`K`)
  - Undo modifications (`u`)
+ - Save the todo.txt file (`C-x C-s`)
 
 Commands to select project or context (depending on view):
 
