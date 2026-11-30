@@ -405,9 +405,13 @@ YYYY-MM-DD when setting to done."
 (defun hadouken-goto-todo ()
   "Goto todo at point in `hadouken-todo-file'."
   (interactive)
-  (let ((pos (get-text-property (point) 'hadouken-pos)))
-    (find-file hadouken-todo-file)
-    (goto-char pos)))
+  (if (eobp)
+      (progn
+        (find-file hadouken-todo-file)
+        (goto-char (point-max)))
+    (let ((pos (get-text-property (point) 'hadouken-pos)))
+      (find-file hadouken-todo-file)
+      (goto-char pos))))
 
 (defun hadouken-toggle-show-done ()
   "Toggle visibility of done todos."
