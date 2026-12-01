@@ -63,7 +63,7 @@
 ;;  - Set/clear a todo's priority (()
 ;;  - Kill a todo (K)
 ;;  - Undo modifications (u)
-;;  - Save the todo.txt file (C-x C-s)
+;;  - Save the todo.txt file (x)
 
 ;; Commands to select project or context (depending on view):
 
@@ -533,7 +533,7 @@ selected project."
     (define-key map (kbd "s") #'hadouken-view-search)
     (define-key map (kbd "l") #'hadouken-view-all)
     (define-key map (kbd "RET") #'hadouken-goto-todo)
-    (define-key map (kbd "C-x C-s") #'hadouken-save-file)
+    (define-key map (kbd "x") #'hadouken-save-file)
     map)
   "Mode map for `hadouken-mode'.")
 

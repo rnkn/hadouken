@@ -45,7 +45,7 @@ Commands to modify todos:
  - Set/clear a todo's priority (`(`)
  - Kill a todo (`K`)
  - Undo modifications (`u`)
- - Save the todo.txt file (`C-x C-s`)
+ - Save the todo.txt file (`x`)
 
 Commands to select project or context (depending on view):
 
