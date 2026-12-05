@@ -49,7 +49,7 @@
 ;;  - Context (c)
 ;;  - Priority (y)
 ;;  - Agenda (a)
-;;  - Search (s)
+;;  - Match (m)
 ;;  - Uncategorized (Inbox) (i)
 ;;  - All Todos (l)
 
@@ -63,7 +63,7 @@
 ;;  - Set/clear a todo's priority (()
 ;;  - Kill a todo (K)
 ;;  - Undo modifications (u)
-;;  - Save the todo.txt file (x)
+;;  - Save the todo.txt file (s)
 
 ;; Commands to select project or context (depending on view):
 
@@ -84,7 +84,7 @@
 ;; AI Policy
 ;; ---------
 
-;; This project contains no Ai-generated code. AI was used to answer
+;; This project contains no AI-generated code. AI was used to answer
 ;; various questions.
 
 ;;; Code:
@@ -138,7 +138,7 @@ Available views are:
     context
     priority
     agenda
-    search
+    match
     uncategorized
     all")
 
@@ -244,12 +244,12 @@ Todos take the form:
           (let ((todo (pop todos)))
             (when (cdr (assq 'due todo))
               (hadouken-insert-todo todo)))))
-       ((eq hadouken-view 'search)
+       ((eq hadouken-view 'match)
         (setq todos
               (seq-filter
-               (lambda (todo) (string-match hadouken-search (cdr (assq 'desc todo))))
+               (lambda (todo) (string-match hadouken-match (cdr (assq 'desc todo))))
                todos))
-        (setq header-line-format (format "Hadouken: Search: %s" hadouken-search))
+        (setq header-line-format (format "Hadouken: Todos Matching: %s" hadouken-match))
         (setq todos (reverse todos))
         (while todos
           (let ((todo (pop todos)))
@@ -445,11 +445,11 @@ selected project."
   (setq hadouken-view 'agenda)
   (hadouken-refresh))
 
-(defun hadouken-view-search (search)
-  "View todos matching SEARCH."
-  (interactive "sSearch: ")
-  (setq hadouken-search search)
-  (setq hadouken-view 'search)
+(defun hadouken-view-match (match)
+  "View todos matching MATCH."
+  (interactive "sMatch: ")
+  (setq hadouken-match match)
+  (setq hadouken-view 'match)
   (hadouken-refresh))
 
 (defun hadouken-view-uncategorized ()
@@ -530,10 +530,10 @@ selected project."
     (define-key map (kbd "y") #'hadouken-view-priority)
     (define-key map (kbd "c") #'hadouken-view-context)
     (define-key map (kbd "a") #'hadouken-view-agenda)
-    (define-key map (kbd "s") #'hadouken-view-search)
+    (define-key map (kbd "m") #'hadouken-view-match)
     (define-key map (kbd "l") #'hadouken-view-all)
     (define-key map (kbd "RET") #'hadouken-goto-todo)
-    (define-key map (kbd "x") #'hadouken-save-file)
+    (define-key map (kbd "s") #'hadouken-save-file)
     map)
   "Mode map for `hadouken-mode'.")
 

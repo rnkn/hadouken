@@ -31,7 +31,7 @@ various views. The available views are:
  - Context (`c`)
  - Priority (`y`)
  - Agenda (`a`)
- - Search (`s`)
+ - Match (`m`)
  - Uncategorized (Inbox) (`i`)
  - All Todos (`l`)
 
@@ -45,7 +45,7 @@ Commands to modify todos:
  - Set/clear a todo's priority (`(`)
  - Kill a todo (`K`)
  - Undo modifications (`u`)
- - Save the todo.txt file (`x`)
+ - Save the todo.txt file (`s`)
 
 Commands to select project or context (depending on view):
 
@@ -66,5 +66,5 @@ Requirements
 AI Policy
 ---------
 
-This project contains no Ai-generated code. AI was used to answer
+This project contains no AI-generated code. AI was used to answer
 various questions.
