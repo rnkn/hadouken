@@ -5,7 +5,7 @@
 ;; Author: Paul W. Rankin <rnkn@rnkn.xyz>
 ;; Keywords: text, convenience
 ;; Version: 0.1.0
-;; Package-Requires: ((emacs "24.4") (seq "2.20"))
+;; Package-Requires: ((emacs "25.1"))
 ;; URL: https://codeberg.org/rnkn/hadouken
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -78,8 +78,7 @@
 ;; Requirements
 ;; ------------
 
-;;  - Emacs 24.4
-;;  - seq 2.20 (part of Emacs 25 and later)
+;;  - Emacs 25.1
 
 ;; AI Policy
 ;; ---------

@@ -60,8 +60,7 @@ For a full list of options use `M-x customize-group RET hadouken`.
 Requirements
 ------------
 
- - Emacs 24.4
- - seq 2.20 (part of Emacs 25 and later)
+ - Emacs 25.1
 
 AI Policy
 ---------
