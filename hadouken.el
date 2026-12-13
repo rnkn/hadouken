@@ -231,8 +231,7 @@ Todos take the form:
         (setq header-line-format "Hadouken: Todos by Priority")
         (while todos
           (let ((todo (pop todos)))
-            (when (cdr (assq 'priority todo))
-              (hadouken-insert-todo todo)))))
+            (hadouken-insert-todo todo))))
        ((eq hadouken-view 'agenda)
         (setq todos
               (seq-sort (lambda (a b)
