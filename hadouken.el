@@ -129,6 +129,9 @@
 (defvar hadouken-selected-context nil
   "Currently selected context for `hadouken-view-project'.")
 
+(defvar hadouken-match nil
+  "Current match for `hadouken-view-match'.")
+
 (defvar hadouken-view 'all
   "Currently selected view for `hadouken'.
 Available views are:
