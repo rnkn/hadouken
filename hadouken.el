@@ -5,7 +5,7 @@
 ;; Author: Paul W. Rankin <rnkn@rnkn.xyz>
 ;; Keywords: text, convenience
 ;; Version: 0.1.0
-;; Package-Requires: ((emacs "25.1"))
+;; Package-Requires: ((emacs "25.1") (compat "29.1"))
 ;; URL: https://codeberg.org/rnkn/hadouken
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -87,6 +87,9 @@
 ;; various questions.
 
 ;;; Code:
+
+(require 'compat)
+(require 'subr-x)
 
 (defgroup hadouken ()
   "Options for `hadouken-mode'."
@@ -389,8 +392,8 @@ YYYY-MM-DD when setting to done."
   "Set the priority tag of the todo at point to PRIORITY."
   (interactive
    (list
-    (read-char-choice "Priority (A-Za-z, RET for none): "
-                      (cons ?\r (number-sequence ?A ?z)))))
+    (read-char-from-minibuffer "Priority (A-Za-z, RET for none): "
+                               (cons ?\r (number-sequence ?A ?z)))))
   (setq priority (if (= priority ?\r) "" (char-to-string priority)))
   (let ((pos (get-text-property (point) 'hadouken-pos))
         (case-fold-search nil))
@@ -477,10 +480,11 @@ selected project."
 (defun hadouken-kill-todo ()
   "Delete todo at point from `hadouken-todo-file'."
   (interactive)
+  (hadouken-refresh)
   (let ((pos (get-text-property (point) 'hadouken-pos)))
     (with-current-buffer (find-file-noselect hadouken-todo-file)
       (goto-char pos)
-      (delete-region (line-beginning-position) (line-beginning-position 2))))
+      (delete-line)))
   (hadouken-refresh))
 
 (defun hadouken-undo ()
@@ -511,31 +515,30 @@ selected project."
     ("^\\[x\\].*" 0 'shadow t)))
 
 (defvar hadouken-mode-map
-  (let ((map (make-sparse-keymap)))
-    (define-key map (kbd "p") #'previous-line)
-    (define-key map (kbd "n") #'next-line)
-    (define-key map (kbd "g") #'hadouken-refresh)
-    (define-key map (kbd "[") #'hadouken-previous)
-    (define-key map (kbd "]") #'hadouken-next)
-    (define-key map (kbd "\\") #'hadouken-select)
-    (define-key map (kbd "d") #'hadouken-toggle-done)
-    (define-key map (kbd "A") #'hadouken-add-todo)
-    (define-key map (kbd "K") #'hadouken-kill-todo)
-    (define-key map (kbd "u") #'hadouken-undo)
-    (define-key map (kbd "+") #'hadouken-set-project)
-    (define-key map (kbd "@") #'hadouken-set-context)
-    (define-key map (kbd "(") #'hadouken-set-priority)
-    (define-key map (kbd "t") #'hadouken-toggle-show-done)
-    (define-key map (kbd "o") #'hadouken-view-project)
-    (define-key map (kbd "i") #'hadouken-view-uncategorized)
-    (define-key map (kbd "y") #'hadouken-view-priority)
-    (define-key map (kbd "c") #'hadouken-view-context)
-    (define-key map (kbd "a") #'hadouken-view-agenda)
-    (define-key map (kbd "m") #'hadouken-view-match)
-    (define-key map (kbd "l") #'hadouken-view-all)
-    (define-key map (kbd "RET") #'hadouken-goto-todo)
-    (define-key map (kbd "s") #'hadouken-save-file)
-    map)
+  (define-keymap
+    "p" #'previous-line
+    "n" #'next-line
+    "g" #'hadouken-refresh
+    "[" #'hadouken-previous
+    "]" #'hadouken-next
+    "\\" #'hadouken-select
+    "d" #'hadouken-toggle-done
+    "A" #'hadouken-add-todo
+    "K" #'hadouken-kill-todo
+    "u" #'hadouken-undo
+    "+" #'hadouken-set-project
+    "@" #'hadouken-set-context
+    "(" #'hadouken-set-priority
+    "t" #'hadouken-toggle-show-done
+    "o" #'hadouken-view-project
+    "i" #'hadouken-view-uncategorized
+    "y" #'hadouken-view-priority
+    "c" #'hadouken-view-context
+    "a" #'hadouken-view-agenda
+    "m" #'hadouken-view-match
+    "l" #'hadouken-view-all
+    "RET" #'hadouken-goto-todo
+    "s" #'hadouken-save-file)
   "Mode map for `hadouken-mode'.")
 
 (define-derived-mode hadouken-mode special-mode "Hadouken"
