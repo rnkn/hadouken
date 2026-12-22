@@ -184,7 +184,7 @@ Todos take the form:
           (forward-line 1)))
       (setq hadouken-projects (seq-uniq projects))
       (setq hadouken-contexts (seq-uniq contexts)))
-    todos))
+    (reverse todos)))
 
 (defun hadouken-insert-todo (todo)
   "Insert a todo based on parsed TODO sexp."
